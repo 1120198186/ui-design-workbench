@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+export DOCKER_CONTEXT=colima-penpot-design
+case "${1:-status}" in
+  start)
+    if ! colima status --profile penpot-design >/dev/null 2>&1; then
+      colima start --profile penpot-design --activate=false --mount none --cpu 4 --memory 5 --disk 30
+    fi
+    if [ ! -f .env ]; then
+      python3 -c 'import os,secrets; fd=os.open(".env",os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600); f=os.fdopen(fd,"w"); f.write("PENPOT_LOCAL_SECRET="+secrets.token_urlsafe(64)+"\nPENPOT_LOCAL_DB_PASSWORD="+secrets.token_urlsafe(36)+"\n"); f.close()'
+    fi
+    set -- up -d ;;
+  stop) set -- stop ;;
+  status) set -- ps ;;
+  *) echo "Usage: ./manage start|stop|status" >&2; exit 2 ;;
+esac
+if docker compose version >/dev/null 2>&1; then
+  exec docker compose -p penpot-design -f compose.upstream.yaml -f compose.local.yaml "$@"
+fi
+exec docker-compose -p penpot-design -f compose.upstream.yaml -f compose.local.yaml "$@"

@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@radix-ui/themes": "^3.3.0",
+    "lucide-react": "^1.84.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  },
+  "name": "ui-design-workbench",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "start": ".venv/bin/python -m uvicorn server.app:app --host 127.0.0.1 --port 7436",
+    "test": "playwright test"
+  }
+}

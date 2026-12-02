@@ -1,0 +1,28 @@
+name: penpot-design
+services:
+  penpot-frontend:
+    image: local/penpot-frontend:2.18.7-personal
+    pull_policy: never
+    environment:
+      PENPOT_FLAGS: disable-email-verification enable-smtp enable-prepl-server disable-secure-session-cookies enable-mcp enable-air-gapped-conf
+    ports: !override
+      - "127.0.0.1:9001:8080"
+  penpot-mailpit:
+    ports: !reset []
+  penpot-backend:
+    image: local/penpot-backend:2.18.7-personal
+    pull_policy: never
+    environment:
+      PENPOT_SECRET_KEY: ${PENPOT_LOCAL_SECRET:?generate .env first}
+      PENPOT_DATABASE_PASSWORD: ${PENPOT_LOCAL_DB_PASSWORD:?generate .env first}
+      PENPOT_TELEMETRY_ENABLED: "false"
+  penpot-admin-console:
+    environment:
+      PENPOT_SECRET_KEY: ${PENPOT_LOCAL_SECRET:?generate .env first}
+      PENPOT_DATABASE_PASSWORD: ${PENPOT_LOCAL_DB_PASSWORD:?generate .env first}
+  penpot-exporter:
+    environment:
+      PENPOT_SECRET_KEY: ${PENPOT_LOCAL_SECRET:?generate .env first}
+  penpot-postgres:
+    environment:
+      POSTGRES_PASSWORD: ${PENPOT_LOCAL_DB_PASSWORD:?generate .env first}
